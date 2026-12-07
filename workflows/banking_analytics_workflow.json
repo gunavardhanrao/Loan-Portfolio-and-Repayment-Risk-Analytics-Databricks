@@ -1,0 +1,75 @@
+{
+  "name": "banking_analytics_workflow",
+  "email_notifications": {
+    "no_alert_for_skipped_runs": false
+  },
+  "webhook_notifications": {},
+  "timeout_seconds": 0,
+  "trigger": {
+    "pause_status": "UNPAUSED",
+    "file_arrival": {
+      "url": "/Volumes/banking_loan_risk/loan/landing/",
+      "min_time_between_triggers_seconds": 60,
+      "wait_after_last_change_seconds": 60
+    }
+  },
+  "max_concurrent_runs": 1,
+  "tasks": [
+    {
+      "task_key": "execute_banking_pipeline",
+      "run_if": "ALL_SUCCESS",
+      "pipeline_task": {
+        "pipeline_id": "a3fa1c20-543b-4106-9cf2-778678929db8"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "validate_banking_data",
+      "depends_on": [
+        {
+          "task_key": "execute_banking_pipeline"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/gunavardhanrao8@gmail.com/02_Banking_Data_Validation",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "refresh_banking_dashboard",
+      "depends_on": [
+        {
+          "task_key": "validate_banking_data"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "dashboard_task": {
+        "subscription": {
+          "attachment": {
+            "page_attachment": {
+              "page_selection": "PAGE_SELECTION_ALL"
+            }
+          }
+        },
+        "warehouse_id": "d5d4a57d8f06d29a",
+        "dashboard_id": "01f1f2626e41122392dfad8ce1b26f00"
+      },
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "disabled": false
+    }
+  ],
+  "queue": {
+    "enabled": true
+  },
+  "performance_target": "PERFORMANCE_OPTIMIZED",
+  "parent_path": "/Workspace/Users/gunavardhanrao8@gmail.com"
+}

@@ -1,0 +1,4372 @@
+{
+  "datasets": [
+    {
+      "name": "cfde3599",
+      "displayName": "gold_overdue_aging",
+      "config": {
+        "version": "1.1",
+        "source": "banking_loan_risk.loan.gold_overdue_aging",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          },
+          {
+            "name": "aging_label",
+            "expr": "CASE `aging_bucket`\n  WHEN 'DPD_0_30' THEN '0–30 Days'\n  WHEN 'DPD_31_60' THEN '31–60 Days'\n  WHEN 'DPD_61_90' THEN '61–90 Days'\n  WHEN 'DPD_90_PLUS' THEN '90+ Days'\n  ELSE `aging_bucket`\nEND"
+          }
+        ],
+        "measures": [
+          {
+            "name": "overdue_loans_m",
+            "expr": "SUM(`overdue_loans`)",
+            "displayName": "Total Overdue Loans"
+          },
+          {
+            "name": "overdue_amount_m",
+            "expr": "SUM(`overdue_amount`)",
+            "displayName": "Total Overdue Amount",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "abbreviation": "compact"
+            }
+          },
+          {
+            "name": "overdue_emis_m",
+            "expr": "SUM(`overdue_emis`)",
+            "displayName": "Total Unpaid EMIs"
+          },
+          {
+            "name": "overdue_90p_amount",
+            "expr": "SUM(`overdue_amount`) FILTER (WHERE `aging_bucket` = 'DPD_90_PLUS')",
+            "displayName": "Overdue Amount 90+ Days",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "abbreviation": "compact"
+            }
+          },
+          {
+            "displayName": "Overdue Amount Share in 90+ Days Bucket",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            },
+            "name": "overdue_90p_pct",
+            "expr": "SUM(`overdue_amount`) FILTER (WHERE `aging_bucket` = 'DPD_90_PLUS') / NULLIF(SUM(`overdue_amount`), 0)",
+            "comment": "Share of total overdue amount sitting in the DPD_90_PLUS aging bucket."
+          }
+        ]
+      }
+    },
+    {
+      "name": "0cae16ec",
+      "displayName": "gold_portfolio_summary",
+      "config": {
+        "version": "1.1",
+        "source": "banking_loan_risk.loan.gold_portfolio_summary",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "total_loans_m",
+            "expr": "SUM(`total_loans`)",
+            "displayName": "Total Loans"
+          },
+          {
+            "name": "total_disbursed",
+            "expr": "SUM(`total_disbursed_amount`)",
+            "displayName": "Total Disbursed Amount",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "abbreviation": "compact"
+            }
+          },
+          {
+            "name": "active_loans_m",
+            "expr": "SUM(`active_loans`)",
+            "displayName": "Active Loans"
+          },
+          {
+            "name": "closed_loans_m",
+            "expr": "SUM(`closed_loans`)",
+            "displayName": "Closed Loans"
+          },
+          {
+            "name": "defaulted_loans_m",
+            "expr": "SUM(`defaulted_loans`)",
+            "displayName": "Defaulted Loans"
+          },
+          {
+            "displayName": "Defaulted Loan Percentage",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            },
+            "name": "defaulted_pct",
+            "expr": "SUM(`defaulted_loans`) / NULLIF(SUM(`total_loans`), 0)",
+            "comment": "Share of loans in DEFAULTED status, computed from summed loan counts."
+          }
+        ]
+      }
+    },
+    {
+      "name": "602060ff",
+      "displayName": "gold_collection_performance",
+      "config": {
+        "version": "1.1",
+        "source": "banking_loan_risk.loan.gold_collection_performance",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "total_contacts_m",
+            "expr": "SUM(`total_contacts`)",
+            "displayName": "Total Collection Contacts"
+          },
+          {
+            "name": "paid_outcomes_m",
+            "expr": "SUM(`paid_outcomes`)",
+            "displayName": "Paid Outcomes"
+          },
+          {
+            "name": "promise_to_pay_m",
+            "expr": "SUM(`promise_to_pay_outcomes`)",
+            "displayName": "Promise-to-Pay Outcomes"
+          },
+          {
+            "name": "no_response_m",
+            "expr": "SUM(`no_response_outcomes`)",
+            "displayName": "No Response Outcomes"
+          },
+          {
+            "name": "dispute_m",
+            "expr": "SUM(`dispute_outcomes`)",
+            "displayName": "Dispute Outcomes"
+          },
+          {
+            "name": "wrong_number_m",
+            "expr": "SUM(`wrong_number_outcomes`)",
+            "displayName": "Wrong Number Outcomes"
+          },
+          {
+            "displayName": "Resolution Rate",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            },
+            "name": "resolution_rate",
+            "expr": "SUM(`paid_outcomes`) / NULLIF(SUM(`total_contacts`), 0)",
+            "comment": "Recorded paid contact outcomes over total contacts; not proof an agent caused a payment."
+          },
+          {
+            "displayName": "Engagement Rate",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            },
+            "name": "engagement_rate",
+            "expr": "(SUM(`paid_outcomes`) + SUM(`promise_to_pay_outcomes`)) / NULLIF(SUM(`total_contacts`), 0)",
+            "comment": "Recorded paid plus promise-to-pay contact outcomes over total contacts."
+          }
+        ]
+      }
+    },
+    {
+      "name": "ddbe5b10",
+      "displayName": "gold_repayment_performance",
+      "config": {
+        "version": "1.1",
+        "source": "banking_loan_risk.loan.gold_repayment_performance",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          },
+          {
+            "name": "total_emis_due_m",
+            "expr": "SUM(`emis_due`)",
+            "displayName": "Total EMIs Due"
+          },
+          {
+            "name": "total_emi_amount_due",
+            "expr": "SUM(`total_emi_due`)",
+            "displayName": "Total EMI Amount Due",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "abbreviation": "compact"
+            }
+          },
+          {
+            "name": "total_collected_m",
+            "expr": "SUM(`total_collected`)",
+            "displayName": "Total Collected Amount",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "abbreviation": "compact"
+            }
+          },
+          {
+            "name": "outstanding_m",
+            "expr": "SUM(`total_outstanding`)",
+            "displayName": "Outstanding Amount",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "abbreviation": "compact"
+            }
+          },
+          {
+            "displayName": "On-Time Repayment Rate",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            },
+            "name": "on_time_rate",
+            "expr": "SUM(`paid_on_time`) / NULLIF(SUM(`emis_due`), 0)",
+            "comment": "Computed as summed paid-on-time EMIs over summed EMIs due; never an average of stored percentages."
+          },
+          {
+            "displayName": "Collection Efficiency",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            },
+            "name": "collection_efficiency",
+            "expr": "SUM(`total_collected`) / NULLIF(SUM(`total_emi_due`), 0)",
+            "comment": "Computed as summed collected amount over summed EMI amount due; never an average of stored percentages."
+          }
+        ]
+      }
+    },
+    {
+      "name": "loan_status_long",
+      "displayName": "loan_status_long",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT disbursement_month, branch_id, branch_name, loan_type, 'ACTIVE' AS loan_status, active_loans AS loan_count FROM banking_loan_risk.loan.gold_portfolio_summary\nUNION ALL\nSELECT disbursement_month, branch_id, branch_name, loan_type, 'CLOSED', closed_loans FROM banking_loan_risk.loan.gold_portfolio_summary\nUNION ALL\nSELECT disbursement_month, branch_id, branch_name, loan_type, 'DEFAULTED', defaulted_loans FROM banking_loan_risk.loan.gold_portfolio_summary",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all"
+          }
+        ]
+      }
+    },
+    {
+      "name": "repayment_status_long",
+      "displayName": "repayment_status_long",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT due_month, branch_id, branch_name, loan_type, 'Paid on time' AS repayment_status, paid_on_time AS emi_count FROM banking_loan_risk.loan.gold_repayment_performance\nUNION ALL\nSELECT due_month, branch_id, branch_name, loan_type, 'Paid late', paid_late FROM banking_loan_risk.loan.gold_repayment_performance\nUNION ALL\nSELECT due_month, branch_id, branch_name, loan_type, 'Partially paid', partially_paid FROM banking_loan_risk.loan.gold_repayment_performance\nUNION ALL\nSELECT due_month, branch_id, branch_name, loan_type, 'Overdue', overdue_emis FROM banking_loan_risk.loan.gold_repayment_performance",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all"
+          }
+        ]
+      }
+    },
+    {
+      "name": "collection_outcomes_long",
+      "displayName": "collection_outcomes_long",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT agent_id, branch_id, branch_name, 'PAID' AS outcome, paid_outcomes AS outcome_count FROM banking_loan_risk.loan.gold_collection_performance\nUNION ALL\nSELECT agent_id, branch_id, branch_name, 'PROMISE_TO_PAY', promise_to_pay_outcomes FROM banking_loan_risk.loan.gold_collection_performance\nUNION ALL\nSELECT agent_id, branch_id, branch_name, 'NO_RESPONSE', no_response_outcomes FROM banking_loan_risk.loan.gold_collection_performance\nUNION ALL\nSELECT agent_id, branch_id, branch_name, 'DISPUTE', dispute_outcomes FROM banking_loan_risk.loan.gold_collection_performance\nUNION ALL\nSELECT agent_id, branch_id, branch_name, 'WRONG_NUMBER', wrong_number_outcomes FROM banking_loan_risk.loan.gold_collection_performance",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          },
+          {
+            "name": "outcome_label",
+            "expr": "CASE `outcome`\n  WHEN 'PAID' THEN 'Paid'\n  WHEN 'PROMISE_TO_PAY' THEN 'Promise to Pay'\n  WHEN 'NO_RESPONSE' THEN 'No Response'\n  WHEN 'DISPUTE' THEN 'Dispute'\n  WHEN 'WRONG_NUMBER' THEN 'Wrong Number'\n  ELSE `outcome`\nEND"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all"
+          }
+        ]
+      }
+    },
+    {
+      "name": "collection_breakdown_long",
+      "displayName": "collection_breakdown_long",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT due_month, branch_id, branch_name, loan_type, 'Collected vs Outstanding' AS breakdown_group, 'Collected' AS component, total_collected AS amount, total_emi_due AS total_due FROM banking_loan_risk.loan.gold_repayment_performance\nUNION ALL\nSELECT due_month, branch_id, branch_name, loan_type, 'Collected vs Outstanding', 'Outstanding', total_outstanding, total_emi_due FROM banking_loan_risk.loan.gold_repayment_performance",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "amount_m",
+            "expr": "SUM(`amount`)",
+            "displayName": "Amount",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "abbreviation": "compact"
+            }
+          },
+          {
+            "displayName": "Share of Total EMI Due",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            },
+            "name": "component_share",
+            "expr": "SUM(`amount`) / NULLIF(SUM(`total_due`), 0)",
+            "comment": "Component amount over total EMI amount due; collected plus outstanding sums to the total due."
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "39ef366b",
+      "displayName": "Portfolio Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "p1_header",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## BANKING INTELLIGENCE | PORTFOLIO OVERVIEW\n",
+                    "**Loan Portfolio & Repayment Risk Analytics**\n",
+                    "Monitor loan disbursements, portfolio composition and loan status across branches and lending products."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_pipeline_note",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "**PIPELINE VALIDATION SUMMARY — initial pipeline validation results (static annotations, not dynamically refreshed Gold KPIs)**\n",
+                    "\n",
+                    "* 6,043 source records processed  ·  5,849 valid records  ·  194 rejected records  ·  **96.79% valid record rate**\n",
+                    "* 37 Silver validation rules  ·  20 pipeline datasets  ·  390 group-level KPI calculations verified\n",
+                    "\n",
+                    "Detailed rejection reasons are available in the Silver rejected tables and validation notebook, outside the scope of this Gold-only dashboard. These fixed validation annotations are not affected by dashboard filters."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 56,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_footer",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "<small>DATABRICKS LAKEHOUSE | MEDALLION ARCHITECTURE | SYNTHETIC RETAIL BANKING DATA | JUNE 2026</small>"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 59,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_kpi_total_loans",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "measure(total_loans_m)",
+                      "expression": "MEASURE(`total_loans_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Loans"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_loans_m)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_kpi_disbursed",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "measure(total_disbursed)",
+                      "expression": "MEASURE(`total_disbursed`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Disbursed Amount",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_disbursed)",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_kpi_active",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "measure(active_loans_m)",
+                      "expression": "MEASURE(`active_loans_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Active Loans",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#51D5BA",
+                  "light": "#51D5BA"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(active_loans_m)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_kpi_defaulted",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "measure(defaulted_loans_m)",
+                      "expression": "MEASURE(`defaulted_loans_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Defaulted Loans",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#F17B78",
+                  "light": "#F17B78"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(defaulted_loans_m)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 11,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_kpi_closed",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "measure(closed_loans_m)",
+                      "expression": "MEASURE(`closed_loans_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Closed Loans",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#7C9FE0",
+                  "light": "#7C9FE0"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(closed_loans_m)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_kpi_defaulted_pct",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "measure(defaulted_pct)",
+                      "expression": "MEASURE(`defaulted_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Defaulted Loan Percentage",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#F17B78",
+                  "light": "#F17B78"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(defaulted_pct)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 11,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_disb_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "disbursement_month",
+                      "expression": "`disbursement_month`"
+                    },
+                    {
+                      "name": "sum(total_disbursed_amount)",
+                      "expression": "SUM(`total_disbursed_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly Loan Disbursement Trend"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "disbursement_month",
+                  "displayName": "disbursement_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_disbursed_amount)",
+                  "displayName": "total_disbursed_amount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 8,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_loan_type_pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "sum(total_loans)",
+                      "expression": "SUM(`total_loans`)"
+                    },
+                    {
+                      "name": "loan_type",
+                      "expression": "`loan_type`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Loan Portfolio Composition by Loan Type"
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(total_loans)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "total_loans"
+                },
+                "color": {
+                  "fieldName": "loan_type",
+                  "displayName": "loan_type",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 16,
+            "width": 4,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_status_pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "loan_status_long",
+                  "fields": [
+                    {
+                      "name": "sum(loan_count)",
+                      "expression": "SUM(`loan_count`)"
+                    },
+                    {
+                      "name": "loan_status",
+                      "expression": "`loan_status`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Loan Status Distribution"
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(loan_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "loan_count"
+                },
+                "color": {
+                  "fieldName": "loan_status",
+                  "displayName": "loan_status",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 26,
+            "width": 6,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_portfolio_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "disbursement_month",
+                      "expression": "`disbursement_month`"
+                    },
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "loan_type",
+                      "expression": "`loan_type`"
+                    },
+                    {
+                      "name": "measure(total_loans_m)",
+                      "expression": "MEASURE(`total_loans_m`)"
+                    },
+                    {
+                      "name": "measure(total_disbursed)",
+                      "expression": "MEASURE(`total_disbursed`)"
+                    },
+                    {
+                      "name": "measure(active_loans_m)",
+                      "expression": "MEASURE(`active_loans_m`)"
+                    },
+                    {
+                      "name": "measure(closed_loans_m)",
+                      "expression": "MEASURE(`closed_loans_m`)"
+                    },
+                    {
+                      "name": "measure(defaulted_loans_m)",
+                      "expression": "MEASURE(`defaulted_loans_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Detailed Portfolio Summary"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "disbursement_month"
+                  },
+                  {
+                    "fieldName": "branch_name"
+                  },
+                  {
+                    "fieldName": "loan_type"
+                  },
+                  {
+                    "fieldName": "measure(total_loans_m)"
+                  },
+                  {
+                    "fieldName": "measure(total_disbursed)"
+                  },
+                  {
+                    "fieldName": "measure(active_loans_m)"
+                  },
+                  {
+                    "fieldName": "measure(closed_loans_m)"
+                  },
+                  {
+                    "fieldName": "measure(defaulted_loans_m)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 46,
+            "width": 12,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_filter_disb_month",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad4d15d1a4cf7b15fca4d490_disbursement_month",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "disbursement_month",
+                      "expression": "`disbursement_month`"
+                    },
+                    {
+                      "name": "disbursement_month_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f264905014a08a5e293bf09b1aac_disbursement_month",
+                "query": {
+                  "datasetName": "loan_status_long",
+                  "fields": [
+                    {
+                      "name": "disbursement_month",
+                      "expression": "`disbursement_month`"
+                    },
+                    {
+                      "name": "disbursement_month_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Disbursement Month"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "disbursement_month",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad4d15d1a4cf7b15fca4d490_disbursement_month"
+                  },
+                  {
+                    "fieldName": "disbursement_month",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f264905014a08a5e293bf09b1aac_disbursement_month"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_filter_branch",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad4d15d1a4cf7b15fca4d490_branch_name",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f264905014a08a5e293bf09b1aac_branch_name",
+                "query": {
+                  "datasetName": "loan_status_long",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Branch"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad4d15d1a4cf7b15fca4d490_branch_name"
+                  },
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f264905014a08a5e293bf09b1aac_branch_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_filter_loan_type",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad4d15d1a4cf7b15fca4d490_loan_type",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "loan_type",
+                      "expression": "`loan_type`"
+                    },
+                    {
+                      "name": "loan_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f264905014a08a5e293bf09b1aac_loan_type",
+                "query": {
+                  "datasetName": "loan_status_long",
+                  "fields": [
+                    {
+                      "name": "loan_type",
+                      "expression": "`loan_type`"
+                    },
+                    {
+                      "name": "loan_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Loan Type"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "loan_type",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad4d15d1a4cf7b15fca4d490_loan_type"
+                  },
+                  {
+                    "fieldName": "loan_type",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f264905014a08a5e293bf09b1aac_loan_type"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_branch_type_heatmap",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "sum(total_disbursed_amount)",
+                      "expression": "SUM(`total_disbursed_amount`)"
+                    },
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "loan_type",
+                      "expression": "`loan_type`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Branch and Loan Type Portfolio Comparison"
+              },
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "branch_name",
+                  "displayName": "Branch",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "loan_type",
+                  "displayName": "Loan Type",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "sum(total_disbursed_amount)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "INR",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "displayName": "Disbursed Amount",
+                  "scale": {
+                    "colorRamp": {
+                      "colors": {
+                        "end": "#45C6BC",
+                        "start": "#142F49"
+                      },
+                      "mode": "custom-sequential"
+                    },
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 36,
+            "width": 12,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p1_branch_disb_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0cae16ec",
+                  "fields": [
+                    {
+                      "name": "sum(total_disbursed_amount)",
+                      "expression": "SUM(`total_disbursed_amount`)"
+                    },
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Disbursed Amount by Branch"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#45C6BC"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_disbursed_amount)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "INR",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "displayName": "Disbursed Amount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "branch_name",
+                  "displayName": "Branch",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 6,
+            "height": 10
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "repayment_performance",
+      "displayName": "Repayment Performance",
+      "layout": [
+        {
+          "widget": {
+            "name": "p2_header",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## BANKING INTELLIGENCE | REPAYMENT PERFORMANCE\n",
+                    "**Loan Portfolio & Repayment Risk Analytics**\n",
+                    "Monitor repayment behavior, collection efficiency and outstanding financial exposure.\n",
+                    "*Repayment due month is distinct from loan disbursement month.*"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_footer",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "<small>DATABRICKS LAKEHOUSE | MEDALLION ARCHITECTURE | SYNTHETIC RETAIL BANKING DATA | JUNE 2026</small>"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 58,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_kpi_emis_due",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(total_emis_due_m)",
+                      "expression": "MEASURE(`total_emis_due_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total EMIs Due"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_emis_due_m)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_kpi_emi_amount_due",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(total_emi_amount_due)",
+                      "expression": "MEASURE(`total_emi_amount_due`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total EMI Amount Due",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_emi_amount_due)",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_kpi_collected",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(total_collected_m)",
+                      "expression": "MEASURE(`total_collected_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Collected Amount",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#45C6BC",
+                  "light": "#45C6BC"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_collected_m)",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_kpi_outstanding",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(outstanding_m)",
+                      "expression": "MEASURE(`outstanding_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Outstanding Amount",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#EFC76B",
+                  "light": "#EFC76B"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(outstanding_m)",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_kpi_on_time",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(on_time_rate)",
+                      "expression": "MEASURE(`on_time_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "On-Time Repayment Rate",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#45C6BC",
+                  "light": "#45C6BC"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(on_time_rate)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 11,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_kpi_efficiency",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(collection_efficiency)",
+                      "expression": "MEASURE(`collection_efficiency`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Collection Efficiency",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#45C6BC",
+                  "light": "#45C6BC"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(collection_efficiency)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 11,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_status_pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "repayment_status_long",
+                  "fields": [
+                    {
+                      "name": "sum(emi_count)",
+                      "expression": "SUM(`emi_count`)"
+                    },
+                    {
+                      "name": "repayment_status",
+                      "expression": "`repayment_status`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "EMI Repayment Status Distribution"
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(emi_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "emi_count"
+                },
+                "color": {
+                  "fieldName": "repayment_status",
+                  "displayName": "repayment_status",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 6,
+            "height": 12
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_health_gauge",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(collection_efficiency)",
+                      "expression": "MEASURE(`collection_efficiency`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Portfolio Repayment Health — Collection Efficiency",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#51D5BA",
+                  "light": "#51D5BA"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(collection_efficiency)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 16,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_mini_due",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(total_emi_amount_due)",
+                      "expression": "MEASURE(`total_emi_amount_due`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total EMI Due",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_emi_amount_due)",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 22,
+            "width": 2,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_mini_collected",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(total_collected_m)",
+                      "expression": "MEASURE(`total_collected_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Collected",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#45C6BC",
+                  "light": "#45C6BC"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_collected_m)",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 22,
+            "width": 2,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_mini_outstanding",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(outstanding_m)",
+                      "expression": "MEASURE(`outstanding_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Outstanding",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#EFC76B",
+                  "light": "#EFC76B"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(outstanding_m)",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 22,
+            "width": 2,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_efficiency_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "due_month",
+                      "expression": "`due_month`"
+                    },
+                    {
+                      "name": "measure(collection_efficiency)",
+                      "expression": "MEASURE(`collection_efficiency`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Collection Efficiency by Month"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "due_month",
+                  "displayName": "due_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(collection_efficiency)",
+                  "displayName": "collection_efficiency",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 28,
+            "width": 6,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_filter_branch",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262adcd1c8e85b6a2f1f4f03d94_branch_name",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f26490a91af0b52c645c625847ff_branch_name",
+                "query": {
+                  "datasetName": "repayment_status_long",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Branch"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262adcd1c8e85b6a2f1f4f03d94_branch_name"
+                  },
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f26490a91af0b52c645c625847ff_branch_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_filter_loan_type",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262adcd1c8e85b6a2f1f4f03d94_loan_type",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "loan_type",
+                      "expression": "`loan_type`"
+                    },
+                    {
+                      "name": "loan_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f26490a91af0b52c645c625847ff_loan_type",
+                "query": {
+                  "datasetName": "repayment_status_long",
+                  "fields": [
+                    {
+                      "name": "loan_type",
+                      "expression": "`loan_type`"
+                    },
+                    {
+                      "name": "loan_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Loan Type"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "loan_type",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262adcd1c8e85b6a2f1f4f03d94_loan_type"
+                  },
+                  {
+                    "fieldName": "loan_type",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f26490a91af0b52c645c625847ff_loan_type"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_filter_due_month",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262adcd1c8e85b6a2f1f4f03d94_due_month",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "due_month",
+                      "expression": "`due_month`"
+                    },
+                    {
+                      "name": "due_month_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f26490a91af0b52c645c625847ff_due_month",
+                "query": {
+                  "datasetName": "repayment_status_long",
+                  "fields": [
+                    {
+                      "name": "due_month",
+                      "expression": "`due_month`"
+                    },
+                    {
+                      "name": "due_month_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Repayment Due Month"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "due_month",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262adcd1c8e85b6a2f1f4f03d94_due_month"
+                  },
+                  {
+                    "fieldName": "due_month",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f26490a91af0b52c645c625847ff_due_month"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_due_vs_collected",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "due_month",
+                      "expression": "`due_month`"
+                    },
+                    {
+                      "name": "sum(total_emi_due)",
+                      "expression": "SUM(`total_emi_due`)"
+                    },
+                    {
+                      "name": "sum(total_collected)",
+                      "expression": "SUM(`total_collected`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly EMI Due versus Collected"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#7C9FE0",
+                  "#45C6BC"
+                ],
+                "layout": "group"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "due_month",
+                  "displayName": "Due Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "sum(total_emi_due)",
+                      "displayName": "EMI Amount Due"
+                    },
+                    {
+                      "fieldName": "sum(total_collected)",
+                      "displayName": "Collected"
+                    }
+                  ],
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "INR",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 28,
+            "width": 6,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_outstanding_branch",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "sum(total_outstanding)",
+                      "expression": "SUM(`total_outstanding`)"
+                    },
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Outstanding Amount by Branch"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#EFC76B"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_outstanding)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "INR",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "displayName": "Outstanding Amount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "branch_name",
+                  "displayName": "Branch",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 38,
+            "width": 6,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_outstanding_loan_type",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "sum(total_outstanding)",
+                      "expression": "SUM(`total_outstanding`)"
+                    },
+                    {
+                      "name": "loan_type",
+                      "expression": "`loan_type`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Outstanding Amount by Loan Type"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#EFC76B"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_outstanding)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "INR",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "displayName": "Outstanding Amount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "loan_type",
+                  "displayName": "Loan Type",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 38,
+            "width": 6,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p2_branch_efficiency",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ddbe5b10",
+                  "fields": [
+                    {
+                      "name": "measure(collection_efficiency)",
+                      "expression": "MEASURE(`collection_efficiency`)"
+                    },
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Branch-wise Collection Efficiency"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#45C6BC"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(collection_efficiency)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  },
+                  "displayName": "Collection Efficiency",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "branch_name",
+                  "displayName": "Branch",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 48,
+            "width": 12,
+            "height": 10
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "overdue_risk_collections",
+      "displayName": "Overdue Risk and Collections",
+      "layout": [
+        {
+          "widget": {
+            "name": "p3_header",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## BANKING INTELLIGENCE | OVERDUE RISK AND COLLECTIONS\n",
+                    "**Loan Portfolio & Repayment Risk Analytics**\n",
+                    "Identify overdue exposure, aging concentration, customer credit bands and collection agent effectiveness.\n",
+                    "**Reporting date: 30 June 2026** — fixed overdue reporting snapshot; aging buckets are pre-computed in the Gold layer, not derived from the current date."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_section_a",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "**A · OVERDUE RISK INTELLIGENCE**\n",
+                    "Branch, loan type, aging bucket and credit band filters apply to this section. Credit bands are project-specific credit score categories, not regulatory risk ratings. UNKNOWN categories are preserved."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_section_b",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "**B · COLLECTION AGENT PERFORMANCE**\n",
+                    "Branch and agent filters apply to this section. Loan type, aging bucket and credit band filters do not apply here — those fields are not present in the collection dataset. Outcomes are recorded contact outcomes, not proof that an agent caused a payment."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 38,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_footer",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "<small>DATABRICKS LAKEHOUSE | MEDALLION ARCHITECTURE | SYNTHETIC RETAIL BANKING DATA | JUNE 2026</small>"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 72,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_kpi_overdue_loans",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "measure(overdue_loans_m)",
+                      "expression": "MEASURE(`overdue_loans_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Overdue Loans",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#F17B78",
+                  "light": "#F17B78"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(overdue_loans_m)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_kpi_overdue_amount",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "measure(overdue_amount_m)",
+                      "expression": "MEASURE(`overdue_amount_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Overdue Amount",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#EFC76B",
+                  "light": "#EFC76B"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(overdue_amount_m)",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 6,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_kpi_90p_amount",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "measure(overdue_90p_amount)",
+                      "expression": "MEASURE(`overdue_90p_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Overdue Amount 90+ Days",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#F17B78",
+                  "light": "#F17B78"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(overdue_90p_amount)",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_kpi_90p_pct",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "measure(overdue_90p_pct)",
+                      "expression": "MEASURE(`overdue_90p_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Overdue Amount Share 90+ Days",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#F17B78",
+                  "light": "#F17B78"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(overdue_90p_pct)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 6,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_kpi_unpaid_emis",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "measure(overdue_emis_m)",
+                      "expression": "MEASURE(`overdue_emis_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Unpaid EMIs",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#F17B78",
+                  "light": "#F17B78"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(overdue_emis_m)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_kpi_contacts",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "602060ff",
+                  "fields": [
+                    {
+                      "name": "measure(total_contacts_m)",
+                      "expression": "MEASURE(`total_contacts_m`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Collection Contacts"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_contacts_m)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 11,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_kpi_resolution",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "602060ff",
+                  "fields": [
+                    {
+                      "name": "measure(resolution_rate)",
+                      "expression": "MEASURE(`resolution_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Resolution Rate",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#45C6BC",
+                  "light": "#45C6BC"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(resolution_rate)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_kpi_engagement",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "602060ff",
+                  "fields": [
+                    {
+                      "name": "measure(engagement_rate)",
+                      "expression": "MEASURE(`engagement_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Engagement Rate",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "dark": "#45C6BC",
+                  "light": "#45C6BC"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(engagement_rate)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 11,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_agent_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "602060ff",
+                  "fields": [
+                    {
+                      "name": "agent_id",
+                      "expression": "`agent_id`"
+                    },
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "measure(total_contacts_m)",
+                      "expression": "MEASURE(`total_contacts_m`)"
+                    },
+                    {
+                      "name": "measure(paid_outcomes_m)",
+                      "expression": "MEASURE(`paid_outcomes_m`)"
+                    },
+                    {
+                      "name": "measure(promise_to_pay_m)",
+                      "expression": "MEASURE(`promise_to_pay_m`)"
+                    },
+                    {
+                      "name": "measure(no_response_m)",
+                      "expression": "MEASURE(`no_response_m`)"
+                    },
+                    {
+                      "name": "measure(dispute_m)",
+                      "expression": "MEASURE(`dispute_m`)"
+                    },
+                    {
+                      "name": "measure(wrong_number_m)",
+                      "expression": "MEASURE(`wrong_number_m`)"
+                    },
+                    {
+                      "name": "measure(resolution_rate)",
+                      "expression": "MEASURE(`resolution_rate`)"
+                    },
+                    {
+                      "name": "measure(engagement_rate)",
+                      "expression": "MEASURE(`engagement_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Collection Agent Performance"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "agent_id"
+                  },
+                  {
+                    "fieldName": "branch_name"
+                  },
+                  {
+                    "fieldName": "measure(total_contacts_m)"
+                  },
+                  {
+                    "fieldName": "measure(paid_outcomes_m)"
+                  },
+                  {
+                    "fieldName": "measure(promise_to_pay_m)"
+                  },
+                  {
+                    "fieldName": "measure(no_response_m)"
+                  },
+                  {
+                    "fieldName": "measure(dispute_m)"
+                  },
+                  {
+                    "fieldName": "measure(wrong_number_m)"
+                  },
+                  {
+                    "fieldName": "measure(resolution_rate)"
+                  },
+                  {
+                    "fieldName": "measure(engagement_rate)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 61,
+            "width": 12,
+            "height": 11
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_filter_branch",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad0b178480b72a0862c52be7_branch_name",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad9118bd9a07ba1222842756_branch_name",
+                "query": {
+                  "datasetName": "602060ff",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f264934f17ea858edb2dec9c7959_branch_name",
+                "query": {
+                  "datasetName": "collection_outcomes_long",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Branch"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad0b178480b72a0862c52be7_branch_name"
+                  },
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad9118bd9a07ba1222842756_branch_name"
+                  },
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f264934f17ea858edb2dec9c7959_branch_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_filter_loan_type",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad0b178480b72a0862c52be7_loan_type",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "loan_type",
+                      "expression": "`loan_type`"
+                    },
+                    {
+                      "name": "loan_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Loan Type"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "loan_type",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad0b178480b72a0862c52be7_loan_type"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 2,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_filter_aging",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad0b178480b72a0862c52be7_aging_bucket",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "aging_bucket",
+                      "expression": "`aging_bucket`"
+                    },
+                    {
+                      "name": "aging_bucket_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Aging Bucket"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "aging_bucket",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad0b178480b72a0862c52be7_aging_bucket"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 2,
+            "width": 2,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_filter_credit",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad0b178480b72a0862c52be7_credit_band",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "credit_band",
+                      "expression": "`credit_band`"
+                    },
+                    {
+                      "name": "credit_band_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Credit Band"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "credit_band",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad0b178480b72a0862c52be7_credit_band"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 2,
+            "width": 2,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_filter_agent",
+            "queries": [
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad9118bd9a07ba1222842756_agent_id",
+                "query": {
+                  "datasetName": "602060ff",
+                  "fields": [
+                    {
+                      "name": "agent_id",
+                      "expression": "`agent_id`"
+                    },
+                    {
+                      "name": "agent_id_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f264934f17ea858edb2dec9c7959_agent_id",
+                "query": {
+                  "datasetName": "collection_outcomes_long",
+                  "fields": [
+                    {
+                      "name": "agent_id",
+                      "expression": "`agent_id`"
+                    },
+                    {
+                      "name": "agent_id_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Agent"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "agent_id",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f262ad9118bd9a07ba1222842756_agent_id"
+                  },
+                  {
+                    "fieldName": "agent_id",
+                    "queryName": "dashboards/01f1f2626e41122392dfad8ce1b26f00/datasets/01f1f264934f17ea858edb2dec9c7959_agent_id"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_aging_amount_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "aging_bucket",
+                      "expression": "`aging_bucket`"
+                    },
+                    {
+                      "name": "sum(overdue_loans)",
+                      "expression": "SUM(`overdue_loans`)"
+                    },
+                    {
+                      "name": "sum(overdue_amount)",
+                      "expression": "SUM(`overdue_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Overdue Amount by Aging Bucket"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "aging_bucket",
+                  "displayName": "Aging Bucket",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "DPD_0_30",
+                        "DPD_31_60",
+                        "DPD_61_90",
+                        "DPD_90_PLUS"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(overdue_amount)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "INR",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "displayName": "Overdue Amount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "aging_bucket",
+                  "legend": {
+                    "hide": true
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "sum(overdue_loans)",
+                    "displayName": "Overdue Loans"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 6,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_aging_count_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "aging_bucket",
+                      "expression": "`aging_bucket`"
+                    },
+                    {
+                      "name": "sum(overdue_amount)",
+                      "expression": "SUM(`overdue_amount`)"
+                    },
+                    {
+                      "name": "sum(overdue_loans)",
+                      "expression": "SUM(`overdue_loans`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Overdue Loan Count by Aging Bucket"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "aging_bucket",
+                  "displayName": "Aging Bucket",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "DPD_0_30",
+                        "DPD_31_60",
+                        "DPD_61_90",
+                        "DPD_90_PLUS"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(overdue_loans)",
+                  "displayName": "Overdue Loans",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "aging_bucket",
+                  "legend": {
+                    "hide": true
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "sum(overdue_amount)",
+                    "format": {
+                      "abbreviation": "compact",
+                      "currencyCode": "INR",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-currency"
+                    },
+                    "displayName": "Overdue Amount"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 18,
+            "width": 6,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_credit_band_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "credit_band",
+                      "expression": "`credit_band`"
+                    },
+                    {
+                      "name": "sum(overdue_amount)",
+                      "expression": "SUM(`overdue_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Overdue Amount by Customer Credit Band"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(overdue_amount)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "INR",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "displayName": "Overdue Amount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "credit_band",
+                  "displayName": "Credit Band",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "LOW",
+                        "MEDIUM",
+                        "HIGH",
+                        "UNKNOWN"
+                      ]
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "credit_band",
+                  "legend": {
+                    "hide": true
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 28,
+            "width": 6,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_branch_type_heatmap",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cfde3599",
+                  "fields": [
+                    {
+                      "name": "sum(overdue_amount)",
+                      "expression": "SUM(`overdue_amount`)"
+                    },
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "loan_type",
+                      "expression": "`loan_type`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Overdue Exposure by Branch and Loan Type"
+              },
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "branch_name",
+                  "displayName": "Branch",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "loan_type",
+                  "displayName": "Loan Type",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "sum(overdue_amount)",
+                  "format": {
+                    "abbreviation": "compact",
+                    "currencyCode": "INR",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-currency"
+                  },
+                  "displayName": "Overdue Amount",
+                  "scale": {
+                    "colorRamp": {
+                      "colors": {
+                        "end": "#F17B78",
+                        "start": "#142F49"
+                      },
+                      "mode": "custom-sequential"
+                    },
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 28,
+            "width": 6,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_agent_outcomes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "collection_outcomes_long",
+                  "fields": [
+                    {
+                      "name": "outcome",
+                      "expression": "`outcome`"
+                    },
+                    {
+                      "name": "sum(outcome_count)",
+                      "expression": "SUM(`outcome_count`)"
+                    },
+                    {
+                      "name": "agent_id",
+                      "expression": "`agent_id`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Collection Outcomes by Agent"
+              },
+              "version": 3,
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(outcome_count)",
+                  "displayName": "Recorded Outcomes",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "agent_id",
+                  "displayName": "Agent",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "outcome",
+                  "legend": {
+                    "position": "right"
+                  },
+                  "displayName": "Outcome",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 40,
+            "width": 12,
+            "height": 11
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_agent_resolution",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "602060ff",
+                  "fields": [
+                    {
+                      "name": "measure(resolution_rate)",
+                      "expression": "MEASURE(`resolution_rate`)"
+                    },
+                    {
+                      "name": "agent_id",
+                      "expression": "`agent_id`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Agent-wise Resolution Rate"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#45C6BC"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(resolution_rate)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  },
+                  "displayName": "Resolution Rate",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "agent_id",
+                  "displayName": "Agent",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 51,
+            "width": 6,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "p3_agent_engagement",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "602060ff",
+                  "fields": [
+                    {
+                      "name": "measure(engagement_rate)",
+                      "expression": "MEASURE(`engagement_rate`)"
+                    },
+                    {
+                      "name": "agent_id",
+                      "expression": "`agent_id`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Agent-wise Engagement Rate"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#7C9FE0"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(engagement_rate)",
+                  "format": {
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-percent"
+                  },
+                  "displayName": "Engagement Rate",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "agent_id",
+                  "displayName": "Agent",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 51,
+            "width": 6,
+            "height": 10
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#071B30",
+        "dark": "#071B30"
+      },
+      "widgetBackgroundColor": {
+        "light": "#142F49",
+        "dark": "#142F49"
+      },
+      "widgetBorderColor": {
+        "light": "#28465F",
+        "dark": "#28465F"
+      },
+      "selectionColor": {
+        "light": "#45C6BC",
+        "dark": "#45C6BC"
+      },
+      "visualizationColors": [
+        "#45C6BC",
+        "#7C9FE0",
+        "#51D5BA",
+        "#EFC76B",
+        "#F17B78",
+        "#AEC2D7"
+      ],
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED",
+      "widgetPadding": 8,
+      "widgetMargin": 8,
+      "widgetCornerRadius": 12,
+      "widgetShadow": 10,
+      "fontSettings": {
+        "base": {
+          "fontFamily": "Inter",
+          "fontColor": {
+            "light": "#F1F5F9",
+            "dark": "#F1F5F9"
+          }
+        },
+        "widgetTitle": {
+          "fontFamily": "Inter",
+          "fontColor": {
+            "light": "#F1F5F9",
+            "dark": "#F1F5F9"
+          },
+          "fontWeight": 600
+        },
+        "widgetDescription": {
+          "fontColor": {
+            "light": "#AEC2D7",
+            "dark": "#AEC2D7"
+          }
+        },
+        "fieldTitle": {
+          "fontColor": {
+            "light": "#AEC2D7",
+            "dark": "#AEC2D7"
+          }
+        },
+        "fieldValue": {
+          "fontColor": {
+            "light": "#F1F5F9",
+            "dark": "#F1F5F9"
+          }
+        }
+      },
+      "gridLineColor": {
+        "light": "#28465F",
+        "dark": "#28465F"
+      },
+      "axisLineColor": {
+        "light": "#28465F",
+        "dark": "#28465F"
+      },
+      "visualizationColorMappings": [
+        {
+          "value": "HOME",
+          "color": "#45C6BC"
+        },
+        {
+          "value": "PERSONAL",
+          "color": "#7C9FE0"
+        },
+        {
+          "value": "AUTO",
+          "color": "#EFC76B"
+        },
+        {
+          "value": "EDUCATION",
+          "color": "#51D5BA"
+        },
+        {
+          "value": "BUSINESS",
+          "color": "#AEC2D7"
+        },
+        {
+          "value": "ACTIVE",
+          "color": "#51D5BA"
+        },
+        {
+          "value": "CLOSED",
+          "color": "#7C9FE0"
+        },
+        {
+          "value": "DEFAULTED",
+          "color": "#F17B78"
+        },
+        {
+          "value": "Paid on time",
+          "color": "#45C6BC"
+        },
+        {
+          "value": "Paid late",
+          "color": "#7C9FE0"
+        },
+        {
+          "value": "Partially paid",
+          "color": "#EFC76B"
+        },
+        {
+          "value": "Overdue",
+          "color": "#F17B78"
+        },
+        {
+          "value": "DPD_0_30",
+          "color": "#45C6BC"
+        },
+        {
+          "value": "DPD_31_60",
+          "color": "#EFC76B"
+        },
+        {
+          "value": "DPD_61_90",
+          "color": "#E8A33D"
+        },
+        {
+          "value": "DPD_90_PLUS",
+          "color": "#F17B78"
+        },
+        {
+          "value": "0–30 Days",
+          "color": "#45C6BC"
+        },
+        {
+          "value": "31–60 Days",
+          "color": "#EFC76B"
+        },
+        {
+          "value": "61–90 Days",
+          "color": "#E8A33D"
+        },
+        {
+          "value": "90+ Days",
+          "color": "#F17B78"
+        },
+        {
+          "value": "LOW",
+          "color": "#F17B78"
+        },
+        {
+          "value": "MEDIUM",
+          "color": "#EFC76B"
+        },
+        {
+          "value": "HIGH",
+          "color": "#45C6BC"
+        },
+        {
+          "value": "UNKNOWN",
+          "color": "#AEC2D7"
+        },
+        {
+          "value": "PAID",
+          "color": "#51D5BA"
+        },
+        {
+          "value": "PROMISE_TO_PAY",
+          "color": "#45C6BC"
+        },
+        {
+          "value": "NO_RESPONSE",
+          "color": "#AEC2D7"
+        },
+        {
+          "value": "DISPUTE",
+          "color": "#EFC76B"
+        },
+        {
+          "value": "WRONG_NUMBER",
+          "color": "#F17B78"
+        },
+        {
+          "value": "Paid",
+          "color": "#51D5BA"
+        },
+        {
+          "value": "Promise to Pay",
+          "color": "#45C6BC"
+        },
+        {
+          "value": "No Response",
+          "color": "#AEC2D7"
+        },
+        {
+          "value": "Dispute",
+          "color": "#EFC76B"
+        },
+        {
+          "value": "Wrong Number",
+          "color": "#F17B78"
+        },
+        {
+          "value": "Collected",
+          "color": "#45C6BC"
+        },
+        {
+          "value": "Outstanding",
+          "color": "#EFC76B"
+        }
+      ]
+    },
+    "applyModeEnabled": false
+  }
+}
